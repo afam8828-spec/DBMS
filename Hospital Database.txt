@@ -1,0 +1,105 @@
+
+---
+
+## 🏗️ **1. DDL (Table Creation Statements)**
+
+```sql
+CREATE DATABASE HospitalDB;
+USE HospitalDB;
+
+CREATE TABLE Doctor (
+    Doctor_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Name VARCHAR(100),
+    Specialization VARCHAR(50)
+);
+
+CREATE TABLE Patient (
+    Patient_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Name VARCHAR(100),
+    Age INT,
+    Gender VARCHAR(10)
+);
+
+CREATE TABLE Appointment (
+    Appointment_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Doctor_ID INT,
+    Patient_ID INT,
+    Appointment_Date DATE,
+    FOREIGN KEY (Doctor_ID) REFERENCES Doctor(Doctor_ID),
+    FOREIGN KEY (Patient_ID) REFERENCES Patient(Patient_ID)
+);
+```
+
+---
+
+## 💾 **2. DML (Insert Data Statements)**
+
+```sql
+INSERT INTO Doctor (Name, Specialization) VALUES
+('Dr. Mehta', 'Cardiologist'),
+('Dr. Sharma', 'Orthopedic'),
+('Dr. Patel', 'Dermatologist'),
+('Dr. Rao', 'Neurologist');
+
+INSERT INTO Patient (Name, Age, Gender) VALUES
+('Amit Kumar', 45, 'Male'),
+('Priya Singh', 32, 'Female'),
+('Rohan Verma', 65, 'Male'),
+('Sneha Joshi', 29, 'Female'),
+('Anil Deshmukh', 70, 'Male');
+
+INSERT INTO Appointment (Doctor_ID, Patient_ID, Appointment_Date) VALUES
+(1, 1, '2025-10-01'),
+(1, 2, '2025-10-05'),
+(2, 3, '2025-10-07'),
+(1, 4, '2025-10-09'),
+(3, 5, '2025-09-15'),
+(1, 3, '2025-09-20'),
+(1, 5, '2025-09-25'),
+(4, 2, '2025-09-28');
+```
+
+---
+
+## 🧮 **3. Queries (Each in One Line)**
+
+**1️⃣ Count how many patients each doctor has seen:**
+
+```sql
+SELECT D.Name AS Doctor_Name, COUNT(A.Patient_ID) AS Total_Patients FROM Appointment A 
+JOIN Doctor D ON A.Doctor_ID = D.Doctor_ID
+GROUP BY D.Name;
+```
+
+**2️⃣ List patients by age descending:**
+
+```sql
+SELECT Patient_ID, Name, Age, Gender FROM Patient 
+ORDER BY Age DESC;
+```
+
+**3️⃣ Find doctors who have more than 3 appointments:**
+
+```sql
+SELECT D.Name AS Doctor_Name, COUNT(A.Appointment_ID) AS Total_Appointments FROM Appointment A 
+JOIN Doctor D ON A.Doctor_ID = D.Doctor_ID 
+GROUP BY D.Name HAVING COUNT(A.Appointment_ID) > 3;
+```
+
+**4️⃣ Find patients who have appointments with “Dr. Mehta.”**
+
+```sql
+SELECT P.Patient_ID, P.Name, P.Age, P.Gender FROM Appointment A 
+JOIN Doctor D ON A.Doctor_ID = D.Doctor_ID 
+JOIN Patient P ON A.Patient_ID = P.Patient_ID WHERE D.Name = 'Dr. Mehta';
+```
+
+**5️⃣ Delete appointments of patients older than 60:**
+
+```sql
+DELETE A FROM Appointment A 
+JOIN Patient P ON A.Patient_ID = P.Patient_ID WHERE P.Age > 60;
+```
+
+---
+

@@ -1,0 +1,102 @@
+Here’s the **complete SQL DDL, DML, and all single-line queries** for a **Hotel Reservation System** to manage hotels, rooms, and reservations.
+
+---
+
+## 🏗️ **1. DDL (Table Creation Statements)**
+
+```sql
+CREATE DATABASE HotelDB;
+USE HotelDB;
+
+CREATE TABLE Hotel (
+    Hotel_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Hotel_Name VARCHAR(100),
+    City VARCHAR(50),
+    Rating INT
+);
+
+CREATE TABLE Room (
+    Room_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Hotel_ID INT,
+    Room_Type VARCHAR(50),
+    Price DECIMAL(10,2),
+    Availability BOOLEAN DEFAULT TRUE,
+    FOREIGN KEY (Hotel_ID) REFERENCES Hotel(Hotel_ID)
+);
+
+CREATE TABLE Reservation (
+    Reservation_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Room_ID INT,
+    Guest_Name VARCHAR(100),
+    Checkin_Date DATE,
+    Checkout_Date DATE,
+    FOREIGN KEY (Room_ID) REFERENCES Room(Room_ID)
+);
+```
+
+---
+
+## 💾 **2. DML (Insert Data Statements)**
+
+```sql
+INSERT INTO Hotel (Hotel_Name, City, Rating) VALUES
+('Sea View Resort', 'Goa', 5),
+('Hilltop Hotel', 'Manali', 4),
+('Sunrise Inn', 'Mumbai', 3),
+('Palm Grove', 'Goa', 4);
+
+INSERT INTO Room (Hotel_ID, Room_Type, Price, Availability) VALUES
+(1, 'Deluxe', 8000.00, FALSE),
+(1, 'Suite', 12000.00, FALSE),
+(1, 'Standard', 5000.00, TRUE),
+(2, 'Deluxe', 7000.00, TRUE),
+(2, 'Suite', 9500.00, FALSE),
+(3, 'Standard', 4000.00, TRUE),
+(4, 'Suite', 10000.00, FALSE),
+(4, 'Deluxe', 8500.00, TRUE);
+
+INSERT INTO Reservation (Room_ID, Guest_Name, Checkin_Date, Checkout_Date) VALUES
+(1, 'Amit Sharma', '2025-10-01', '2025-10-05'),
+(2, 'Priya Desai', '2025-10-02', '2025-10-06'),
+(5, 'Rohan Mehta', '2025-10-03', '2025-10-07'),
+(7, 'Sneha Patil', '2025-10-04', '2025-10-08'),
+(1, 'Anil Deshmukh', '2025-10-10', '2025-10-12');
+```
+
+---
+
+## 🧮 **3. Queries (Each in One Line)**
+
+**1️⃣ Show hotels with more than 3 rooms booked:**
+
+```sql
+SELECT H.Hotel_Name, COUNT(R.Room_ID) AS Rooms_Booked FROM Reservation RS JOIN Room R ON RS.Room_ID = R.Room_ID JOIN Hotel H ON R.Hotel_ID = H.Hotel_ID GROUP BY H.Hotel_Name HAVING COUNT(R.Room_ID) > 3;
+```
+
+**2️⃣ List rooms by price descending:**
+
+```sql
+SELECT Room_ID, Room_Type, Price, Availability FROM Room ORDER BY Price DESC;
+```
+
+**3️⃣ Find number of rooms booked per hotel:**
+
+```sql
+SELECT H.Hotel_Name, COUNT(RS.Room_ID) AS Total_Booked FROM Reservation RS JOIN Room R ON RS.Room_ID = R.Room_ID JOIN Hotel H ON R.Hotel_ID = H.Hotel_ID GROUP BY H.Hotel_Name;
+```
+
+**4️⃣ Find guests staying in the most expensive hotel:**
+
+```sql
+SELECT DISTINCT RS.Guest_Name, H.Hotel_Name FROM Reservation RS JOIN Room R ON RS.Room_ID = R.Room_ID JOIN Hotel H ON R.Hotel_ID = H.Hotel_ID WHERE H.Hotel_ID = (SELECT H2.Hotel_ID FROM Hotel H2 JOIN Room R2 ON H2.Hotel_ID = R2.Hotel_ID ORDER BY R2.Price DESC LIMIT 1);
+```
+
+**5️⃣ List all available rooms in “Goa”:**
+
+```sql
+SELECT R.Room_ID, R.Room_Type, R.Price FROM Room R JOIN Hotel H ON R.Hotel_ID = H.Hotel_ID WHERE H.City = 'Goa' AND R.Availability = TRUE;
+```
+
+---
+
+

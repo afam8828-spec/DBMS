@@ -1,0 +1,58 @@
+mysql> CREATE TABLE student_marks (
+    -> roll_no INT PRIMARY KEY,
+    -> name VARCHAR(30),
+    -> marks INT
+    -> );
+Query OK, 0 rows affected (0.14 sec)
+
+mysql> INSERT INTO student_marks
+    -> VALUES
+    -> (1, 'Rahul', 82),
+    -> (2, 'Sneha', 65),
+    -> (3, 'Amit', 54),
+    -> (4, 'Riya', 41);
+Query OK, 4 rows affected (0.02 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> DELIMITER $$
+mysql> CREATE PROCEDURE get_result_for(IN r_no INT)
+    -> BEGIN
+    -> DECLARE m INT;
+    -> SELECT marks INTO m FROM student_marks
+    -> WHERE roll_no = r_no;
+    -> IF m < 0 OR m > 100 THEN
+    -> SELECT 'Invalid marks' AS Result;
+    -> ELSEIF m >= 75 THEN
+    -> SELECT 'Distinction' AS Result;
+    -> ELSEIF m >= 60 THEN
+    -> SELECT 'First Class' AS Result;
+    -> ELSEIF m >= 50 THEN
+    -> SELECT 'Second Class' AS Result;
+    -> ELSE
+    -> SELECT 'Fail' AS Result;
+    -> END IF;
+    -> END $$
+Query OK, 0 rows affected (0.01 sec)
+
+mysql>  DELIMITER ;
+mysql> CALL get_result_for(1);
++-------------+
+| Result      |
++-------------+
+| Distinction |
++-------------+
+1 row in set (0.00 sec)
+
+Query OK, 0 rows affected (0.01 sec)
+
+mysql> CALL get_result_for(2);
++-------------+
+| Result      |
++-------------+
+| First Class |
++-------------+
+1 row in set (0.00 sec)
+
+Query OK, 0 rows affected (0.01 sec)
+
+mysql>

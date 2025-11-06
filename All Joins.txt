@@ -1,0 +1,151 @@
+Here’s a **complete example** of an SQL database application (E-commerce Store) demonstrating **DML operations** and **all major types of SQL Joins** — **INNER JOIN, LEFT JOIN, RIGHT JOIN, and FULL OUTER JOIN**.
+
+---
+
+## 🏗️ **1. Database Design (E-commerce Example)**
+
+We’ll use three tables:
+
+* **Customer** – stores customer details
+* **Orders** – stores order details
+* **Product** – stores product details
+
+---
+
+## 💾 **2. Table Creation (DDL)**
+
+```sql
+CREATE DATABASE JoinDemoDB;
+USE JoinDemoDB;
+
+CREATE TABLE Customer (
+    Customer_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Name VARCHAR(100),
+    City VARCHAR(50)
+);
+
+CREATE TABLE Product (
+    Product_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Product_Name VARCHAR(100),
+    Price DECIMAL(10,2)
+);
+
+CREATE TABLE Orders (
+    Order_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Customer_ID INT,
+    Product_ID INT,
+    Quantity INT,
+    FOREIGN KEY (Customer_ID) REFERENCES Customer(Customer_ID),
+    FOREIGN KEY (Product_ID) REFERENCES Product(Product_ID)
+);
+```
+
+---
+
+## 🧩 **3. DML (Insert Data)**
+
+```sql
+INSERT INTO Customer (Name, City) VALUES
+('Amit Sharma', 'Mumbai'),
+('Priya Desai', 'Pune'),
+('Rohan Mehta', 'Delhi');
+
+INSERT INTO Product (Product_Name, Price) VALUES
+('Laptop', 55000.00),
+('Headphones', 2000.00),
+('Shoes', 3000.00),
+('Watch', 4500.00);
+
+INSERT INTO Orders (Customer_ID, Product_ID, Quantity) VALUES
+(1, 1, 1),
+(1, 2, 2),
+(2, 3, 1);
+```
+
+---
+
+## 🧮 **4. SQL Joins (All Types Demonstrated)**
+
+---
+
+### **1️⃣ INNER JOIN (Fetch matching records in both tables)**
+
+➡️ *List all customers who have placed an order along with product details.*
+
+```sql
+SELECT C.Name AS Customer, P.Product_Name, O.Quantity 
+FROM Orders O 
+INNER JOIN Customer C ON O.Customer_ID = C.Customer_ID 
+INNER JOIN Product P ON O.Product_ID = P.Product_ID;
+```
+
+---
+
+### **2️⃣ LEFT JOIN (Fetch all customers, even if no orders placed)**
+
+➡️ *Show all customers and their orders (if any).*
+
+```sql
+SELECT C.Name AS Customer, P.Product_Name, O.Quantity 
+FROM Customer C 
+LEFT JOIN Orders O ON C.Customer_ID = O.Customer_ID 
+LEFT JOIN Product P ON O.Product_ID = P.Product_ID;
+```
+
+---
+
+### **3️⃣ RIGHT JOIN (Fetch all products, even if not ordered)**
+
+➡️ *Show all products and customers who ordered them (if any).*
+
+```sql
+SELECT C.Name AS Customer, P.Product_Name, O.Quantity 
+FROM Customer C 
+RIGHT JOIN Orders O ON C.Customer_ID = O.Customer_ID 
+RIGHT JOIN Product P ON O.Product_ID = P.Product_ID;
+```
+
+---
+
+### **4️⃣ FULL OUTER JOIN (Combine results of LEFT and RIGHT joins)**
+
+➡️ *Show all customers and products whether they have orders or not.*
+
+> ⚠️ Note: MySQL doesn’t support `FULL OUTER JOIN` directly, so we use `UNION` of LEFT and RIGHT joins.
+
+```sql
+SELECT C.Name AS Customer, P.Product_Name, O.Quantity 
+FROM Customer C 
+LEFT JOIN Orders O ON C.Customer_ID = O.Customer_ID 
+LEFT JOIN Product P ON O.Product_ID = P.Product_ID
+UNION
+SELECT C.Name AS Customer, P.Product_Name, O.Quantity 
+FROM Customer C 
+RIGHT JOIN Orders O ON C.Customer_ID = O.Customer_ID 
+RIGHT JOIN Product P ON O.Product_ID = P.Product_ID;
+```
+
+---
+
+### **5️⃣ CROSS JOIN (All possible combinations)**
+
+➡️ *Show every possible combination of customers and products.*
+
+```sql
+SELECT C.Name AS Customer, P.Product_Name 
+FROM Customer C 
+CROSS JOIN Product P;
+```
+
+---
+
+## 🧠 **Summary**
+
+| Join Type       | Description                   | Example Output                      |
+| --------------- | ----------------------------- | ----------------------------------- |
+| INNER JOIN      | Matching data in both tables  | Customers who ordered something     |
+| LEFT JOIN       | All from left + matched right | All customers (even with no orders) |
+| RIGHT JOIN      | All from right + matched left | All products (even if not ordered)  |
+| FULL OUTER JOIN | Combination of left & right   | All customers + all products        |
+| CROSS JOIN      | Cartesian product             | Every customer–product pair         |
+

@@ -1,0 +1,48 @@
+For Implicit Cursor
+
+
+mysql> CREATE TABLE accounts (
+    -> acc_no INT PRIMARY KEY,
+    -> holder_name VARCHAR(100),
+    -> balance DECIMAL(12,2)
+    -> );
+Query OK, 0 rows affected (0.06 sec)
+
+mysql> INSERT INTO accounts (acc_no, holder_name, balance) VALUES
+    -> (101, 'Rahul', 5000.00),
+    -> (102, 'Priya', 8000.00),
+    -> (103, 'Amit', 12000.00);
+Query OK, 3 rows affected (0.01 sec)
+Records: 3  Duplicates: 0  Warnings: 0
+
+mysql> DELIMITER $$
+mysql> CREATE PROCEDURE deposit_amount(IN p_acc_no INT,IN p_deposit DECIMAL(12,2))
+    -> BEGIN
+    -> UPDATE accounts
+    -> SET balance = balance + p_deposit
+    ->  WHERE acc_no = p_acc_no;
+    -> SELECT CONCAT('Rows Updated: ', ROW_COUNT()) AS result;
+    -> SELECT acc_no, holder_name, balance FROM accounts
+    -> WHERE acc_no = p_acc_no;
+    -> END $$
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> DELIMITER ;
+mysql> CALL deposit_amount(101, 1500.00);
++-----------------+
+| result          |
++-----------------+
+| Rows Updated: 1 |
++-----------------+
+1 row in set (0.03 sec)
+
++--------+-------------+---------+
+| acc_no | holder_name | balance |
++--------+-------------+---------+
+|    101 | Rahul       | 6500.00 |
++--------+-------------+---------+
+1 row in set (0.03 sec)
+
+Query OK, 0 rows affected (0.04 sec)
+
+mysql>

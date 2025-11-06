@@ -1,0 +1,68 @@
+For Explicit Cursor
+
+mysql> CREATE TABLE students (
+    ->  student_id INT PRIMARY KEY,
+    ->  student_name VARCHAR(100),
+    -> department VARCHAR(100)
+    -> );
+Query OK, 0 rows affected (0.05 sec)
+
+mysql> INSERT INTO students (student_id, student_name, department) VALUES
+(1, 'Rahul', 'Computer Science'),
+(2, 'Sneha', 'Mechanical'),
+(3, 'Amit', 'Computer Science'),
+(4, 'Riya', 'Civil'),
+(5, 'Karan', 'Computer Science');
+
+Query OK, 5 rows affected (0.01 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+mysql> DELIMITER $$
+mysql> CREATE PROCEDURE show_cs_students()
+    -> BEGIN
+    -> DECLARE v_id INT;
+    -> DECLARE v_name VARCHAR(100);
+    -> DECLARE v_dept VARCHAR(100);
+    -> DECLARE done INT DEFAULT 0;
+    ->  DECLARE cur CURSOR FOR
+    -> SELECT student_id, student_name, department FROM students
+    ->  WHERE department = 'Computer Science';
+    -> DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+    -> OPEN cur;
+    -> read_loop: LOOP
+    -> FETCH cur INTO v_id, v_name, v_dept;
+    -> IF done THEN
+    -> LEAVE read_loop;
+    -> END IF;
+    -> SELECT CONCAT('ID: ', v_id, ', Name: ', v_name, ', Department: ', v_dept) AS Student_Info;
+    -> END LOOP;
+    -> CLOSE cur;
+    -> END $$
+Query OK, 0 rows affected (0.02 sec)
+
+mysql> DELIMITER ;
+mysql> CALL show_cs_students();
++--------------------------------------------------+
+| Student_Info                                     |
++--------------------------------------------------+
+| ID: 1, Name: Rahul, Department: Computer Science |
++--------------------------------------------------+
+1 row in set (0.01 sec)
+
++-------------------------------------------------+
+| Student_Info                                    |
++-------------------------------------------------+
+| ID: 3, Name: Amit, Department: Computer Science |
++-------------------------------------------------+
+1 row in set (0.01 sec)
+
++--------------------------------------------------+
+| Student_Info                                     |
++--------------------------------------------------+
+| ID: 5, Name: Karan, Department: Computer Science |
++--------------------------------------------------+
+1 row in set (0.02 sec)
+
+Query OK, 0 rows affected (0.02 sec)
+
+mysql>

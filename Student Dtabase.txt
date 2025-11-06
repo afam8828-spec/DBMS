@@ -1,0 +1,96 @@
+
+---
+
+## 🏗️ **1. DDL (Table Creation Statements)
+
+CREATE DATABASE StudentDB;
+USE StudentDB;
+
+CREATE TABLE Student (
+    Student_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Name VARCHAR(100),
+    Age INT,
+    Department VARCHAR(50)
+);
+
+CREATE TABLE Course (
+    Course_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Course_Name VARCHAR(100),
+    Credits INT
+);
+
+CREATE TABLE Enrollment (
+    Enrollment_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Student_ID INT,
+    Course_ID INT,
+    Grade CHAR(1),
+    FOREIGN KEY (Student_ID) REFERENCES Student(Student_ID),
+    FOREIGN KEY (Course_ID) REFERENCES Course(Course_ID)
+);
+
+
+---
+
+## 💾 **2. DML (Insert Data Statements)**
+
+```sql
+INSERT INTO Student (Name, Age, Department) VALUES
+('Amit Sharma', 20, 'Computer Science'),
+('Priya Desai', 21, 'Information Technology'),
+('Rohan Mehta', 22, 'Computer Science'),
+('Sneha Patil', 20, 'Electronics');
+
+INSERT INTO Course (Course_Name, Credits) VALUES
+('Database Systems', 4),
+('Operating Systems', 3),
+('Data Structures', 4),
+('Computer Networks', 3);
+
+INSERT INTO Enrollment (Student_ID, Course_ID, Grade) VALUES
+(1, 1, 'A'),
+(1, 2, 'B'),
+(2, 1, 'B'),
+(2, 3, 'A'),
+(3, 1, 'A'),
+(3, 4, 'C'),
+(4, 3, 'B');
+```
+
+---
+
+## 🧮 **3. Queries (Each in One Line)**
+
+**1️⃣ Find average grade (convert A=4, B=3, C=2, D=1) per course:**
+
+```sql
+SELECT C.Course_Name, AVG(CASE E.Grade WHEN 'A' THEN 4 WHEN 'B' THEN 3 WHEN 'C' THEN 2 WHEN 'D' THEN 1 ELSE 0 END) AS Avg_Grade FROM Enrollment E JOIN Course C ON E.Course_ID = C.Course_ID GROUP BY C.Course_Name;
+```
+
+**2️⃣ List students alphabetically by name:**
+
+```sql
+SELECT Student_ID, Name, Age, Department FROM Student ORDER BY Name ASC;
+```
+
+**3️⃣ Find students enrolled in the course “Database Systems”:**
+
+```sql
+SELECT S.Student_ID, S.Name, S.Department FROM Student S 
+JOIN Enrollment E ON S.Student_ID = E.Student_ID 
+JOIN Course C ON E.Course_ID = C.Course_ID WHERE C.Course_Name = 'Database Systems';
+
+
+**4️⃣ Delete a course if no students are enrolled:**
+
+```sql
+DELETE FROM Course WHERE Course_ID NOT IN (SELECT DISTINCT Course_ID FROM Enrollment);
+```
+
+**5️⃣ Display all students who scored grade 'A':**
+
+```sql
+SELECT S.Student_ID, S.Name, C.Course_Name, E.Grade FROM Enrollment E 
+JOIN Student S ON E.Student_ID = S.Student_ID
+JOIN Course C ON E.Course_ID = C.Course_ID WHERE E.Grade = 'A';
+```
+

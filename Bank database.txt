@@ -1,0 +1,131 @@
+
+## 🧩 **1. Database Design Overview**
+
+We’ll create three main tables:
+
+* **Customer** – stores customer information
+* **Account** – stores account details for each customer
+* **Transaction** – stores deposits and withdrawals
+
+---
+
+2. DDL (Data Definition Language)
+
+-- Create Database
+CREATE DATABASE BankDB;
+USE BankDB;
+
+-- Customer Table
+CREATE TABLE Customer (
+    Customer_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Name VARCHAR(100) NOT NULL,
+    City VARCHAR(50),
+    Phone VARCHAR(15)
+);
+
+-- Account Table
+CREATE TABLE Account (
+    Account_No INT PRIMARY KEY AUTO_INCREMENT,
+    Customer_ID INT,
+    Account_Type VARCHAR(30),
+    Balance DECIMAL(12,2) DEFAULT 0.00,
+    FOREIGN KEY (Customer_ID) REFERENCES Customer(Customer_ID)
+);
+
+-- Transaction Table
+CREATE TABLE Transactions (
+    Transaction_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Account_No INT,
+    Transaction_Date DATE,
+    Transaction_Type ENUM('Deposit', 'Withdrawal'),
+    Amount DECIMAL(10,2),
+    FOREIGN KEY (Account_No) REFERENCES Account(Account_No)
+);
+
+
+
+💾 **3. DML (Data Manipulation Language)**
+
+### Insert Sample Data
+
+```sql
+-- Insert into Customer
+INSERT INTO Customer (Name, City, Phone) VALUES
+('Amit Sharma', 'Mumbai', '9876543210'),
+('Priya Desai', 'Pune', '9123456789'),
+('Rohan Mehta', 'Mumbai', '9822334455'),
+('Sneha Patil', 'Nashik', '9966778899');
+
+-- Insert into Account
+INSERT INTO Account (Customer_ID, Account_Type, Balance) VALUES
+(1, 'Savings', 50000.00),
+(2, 'Current', 30000.00),
+(3, 'Savings', 70000.00),
+(4, 'Savings', 25000.00);
+
+-- Insert into Transactions
+INSERT INTO Transactions (Account_No, Transaction_Date, Transaction_Type, Amount) VALUES
+(1, '2025-10-01', 'Deposit', 10000.00),
+(1, '2025-10-15', 'Withdrawal', 5000.00),
+(2, '2025-09-20', 'Deposit', 15000.00),
+(3, '2025-09-25', 'Deposit', 20000.00),
+(3, '2025-10-10', 'Withdrawal', 3000.00),
+(4, '2025-09-01', 'Deposit', 12000.00);
+
+
+---
+
+## 🧮 **4. SQL Queries**
+
+### 1️⃣ Find total deposits per account type
+
+```sql
+SELECT  A.Account_Type,  SUM(T.Amount) AS Total_Deposits
+FROM Transactions T
+JOIN  Account A ON T.Account_No = A.Account_No
+WHERE  T.Transaction_Type = 'Deposit'
+GROUP BY  A.Account_Type;
+
+
+---
+
+### 2️⃣ List all transactions in descending order of date
+
+
+SELECT T.Transaction_ID,C.Name AS Customer_Name, A.Account_No, T.Transaction_Type, T.Amount, T.Transaction_Date
+FROM Transactions T
+JOIN Account A 
+ON T.Account_No = A.Account_No
+JOIN Customer C 
+ON A.Customer_ID = C.Customer_ID
+ORDER BY T.Transaction_Date DESC;
+
+
+
+
+3️⃣ Find customers whose balance is above the average balance
+
+
+SELECT C.Customer_ID,C.Name,A.Account_No,A.Balance
+FROM Customer C
+JOIN Account A ON C.Customer_ID = A.Customer_ID
+WHERE A.Balance > (SELECT AVG(Balance) FROM Account);
+
+
+
+4️⃣ List all customers living in “Mumbai”
+
+
+SELECT Customer_ID,Name,City,Phone
+FROM Customer
+WHERE City = 'Mumbai';
+
+
+
+5️⃣ Delete a transaction older than 30 days
+
+
+DELETE FROM Transactions
+WHERE Transaction_Date < (CURDATE() - INTERVAL 30 DAY);
+
+

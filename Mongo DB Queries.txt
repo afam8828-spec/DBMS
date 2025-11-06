@@ -1,0 +1,172 @@
+Here’s a **complete MongoDB example** demonstrating **CRUD operations**, the **save() method**, and **logical operators** using a simple and practical database — a **Library Management System**.
+
+---
+
+## 📘 **Database: LibraryDB**
+
+We’ll manage a collection named **books** to store details like title, author, category, price, and availability.
+
+---
+
+## 🏗️ **1. Database and Collection Setup**
+
+```js
+use LibraryDB
+```
+
+Create (or switch to) the database `LibraryDB`.
+
+---
+
+## 💾 **2. INSERT (Create Operation)**
+
+### ➤ Insert Single Document
+
+```js
+db.books.insertOne({
+  title: "Artificial Intelligence",
+  author: "Stuart Russell",
+  category: "AI",
+  price: 850,
+  available: true
+})
+```
+
+### ➤ Insert Multiple Documents
+
+```js
+db.books.insertMany([
+  { title: "Database Systems", author: "Elmasri", category: "Database", price: 700, available: true },
+  { title: "Machine Learning", author: "Tom Mitchell", category: "AI", price: 950, available: false },
+  { title: "Python Programming", author: "Mark Lutz", category: "Programming", price: 600, available: true },
+  { title: "Data Structures", author: "Seymour Lipschutz", category: "Programming", price: 500, available: true }
+])
+```
+
+---
+
+## 🔍 **3. READ (Retrieve Documents)**
+
+### ➤ Retrieve All Documents
+
+```js
+db.books.find()
+```
+
+### ➤ Retrieve Specific Fields Only
+
+```js
+db.books.find({}, { title: 1, author: 1, _id: 0 })
+```
+
+### ➤ Apply a Filter (e.g., all available books)
+
+```js
+db.books.find({ available: true })
+```
+
+---
+
+## ✏️ **4. UPDATE (Modify Existing Documents)**
+
+### ➤ Update One Document
+
+```js
+db.books.updateOne(
+  { title: "Database Systems" },
+  { $set: { price: 750 } }
+)
+```
+
+### ➤ Update Multiple Documents
+
+```js
+db.books.updateMany(
+  { category: "Programming" },
+  { $inc: { price: 50 } }
+)
+```
+
+---
+
+## 💾 **5. SAVE Method (Insert or Update)**
+
+> The `save()` method inserts a new document if `_id` does not exist, otherwise it updates the existing document.
+
+```js
+db.books.save({
+  _id: ObjectId("671abf8c9f1b2c44d55b12a3"),
+  title: "Database Systems",
+  author: "Ramez Elmasri",
+  category: "Database",
+  price: 780,
+  available: true
+})
+```
+
+---
+
+## 🧮 **6. DELETE (Remove Documents)**
+
+### ➤ Delete One Document
+
+```js
+db.books.deleteOne({ title: "Machine Learning" })
+```
+
+### ➤ Delete Multiple Documents
+
+```js
+db.books.deleteMany({ available: false })
+```
+
+---
+
+## ⚙️ **7. LOGICAL OPERATORS**
+
+### ➤ $and Operator
+
+Find AI books that are available and cost more than ₹800.
+
+```js
+db.books.find({ $and: [ { category: "AI" }, { price: { $gt: 800 } }, { available: true } ] })
+```
+
+### ➤ $or Operator
+
+Find books that are either AI category or cost more than ₹900.
+
+```js
+db.books.find({ $or: [ { category: "AI" }, { price: { $gt: 900 } } ] })
+```
+
+### ➤ $not Operator
+
+Find books that are not in the "Programming" category.
+
+```js
+db.books.find({ category: { $not: { $eq: "Programming" } } })
+```
+
+### ➤ $nor Operator
+
+Find books that are neither AI category nor available.
+
+```js
+db.books.find({ $nor: [ { category: "AI" }, { available: true } ] })
+```
+
+---
+
+## 🧠 **Summary of CRUD in MongoDB**
+
+| Operation  | Method                                  | Example                         |
+| ---------- | --------------------------------------- | ------------------------------- |
+| **Create** | `insertOne()`, `insertMany()`, `save()` | Add new book records            |
+| **Read**   | `find()`                                | Retrieve documents with filters |
+| **Update** | `updateOne()`, `updateMany()`, `save()` | Modify book data                |
+| **Delete** | `deleteOne()`, `deleteMany()`           | Remove book entries             |
+
+---
+
+Would you like me to show **MongoDB aggregation queries** next (e.g., average price per category or total number of available books per category)?

@@ -1,0 +1,96 @@
+
+
+---
+
+## 🏗️ **1. DDL (Table Creation Statements)**
+
+```sql
+CREATE DATABASE EcommerceDB;
+USE EcommerceDB;
+
+CREATE TABLE Customer (
+    Customer_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Name VARCHAR(100),
+    City VARCHAR(50),
+    Phone VARCHAR(15)
+);
+
+CREATE TABLE Product (
+    Product_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Product_Name VARCHAR(100),
+    Category VARCHAR(50),
+    Price DECIMAL(10,2)
+);
+
+CREATE TABLE Orders (
+    Order_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Customer_ID INT,
+    Product_ID INT,
+    Quantity INT,
+    Order_Date DATE,
+    FOREIGN KEY (Customer_ID) REFERENCES Customer(Customer_ID),
+    FOREIGN KEY (Product_ID) REFERENCES Product(Product_ID)
+);
+```
+
+---
+
+## 💾 **2. DML (Insert Data Statements)**
+
+```sql
+INSERT INTO Customer (Name, City, Phone) VALUES
+('Amit Sharma', 'Mumbai', '9876543210'),
+('Priya Desai', 'Pune', '9123456789'),
+('Rohan Mehta', 'Delhi', '9822334455'),
+('Sneha Patil', 'Nashik', '9966778899');
+
+INSERT INTO Product (Product_Name, Category, Price) VALUES
+('Laptop', 'Electronics', 55000.00),
+('Smartphone', 'Electronics', 25000.00),
+('Headphones', 'Accessories', 2000.00),
+('Shoes', 'Fashion', 3000.00),
+('Watch', 'Accessories', 4500.00);
+
+INSERT INTO Orders (Customer_ID, Product_ID, Quantity, Order_Date) VALUES
+(1, 1, 1, '2025-10-01'),
+(1, 2, 2, '2025-10-02'),
+(2, 3, 3, '2025-10-03'),
+(3, 1, 1, '2025-10-05'),
+(4, 4, 2, '2025-10-06'),
+(2, 5, 1, '2025-10-08');
+```
+
+---
+
+## 🧮 **3. Queries (Each in One Line)**
+
+**1️⃣ Find customers who ordered the product “Laptop.”**
+
+```sql
+SELECT DISTINCT C.Customer_ID, C.Name, C.City FROM Orders O JOIN Product P ON O.Product_ID = P.Product_ID JOIN Customer C ON O.Customer_ID = C.Customer_ID WHERE P.Product_Name = 'Laptop';
+```
+
+**2️⃣ List products from highest to lowest price:**
+
+```sql
+SELECT Product_ID, Product_Name, Category, Price FROM Product ORDER BY Price DESC;
+```
+
+**3️⃣ Display categories with sales above ₹50,000:**
+
+```sql
+SELECT P.Category, SUM(P.Price * O.Quantity) AS Total_Sales FROM Orders O JOIN Product P ON O.Product_ID = P.Product_ID GROUP BY P.Category HAVING SUM(P.Price * O.Quantity) > 50000;
+```
+
+**4️⃣ Show total sales per category:**
+
+```sql
+SELECT P.Category, SUM(P.Price * O.Quantity) AS Total_Sales FROM Orders O JOIN Product P ON O.Product_ID = P.Product_ID GROUP BY P.Category;
+```
+
+**5️⃣ Update product prices by +10%:**
+
+```sql
+UPDATE Product SET Price = Price * 1.10;
+```
+
